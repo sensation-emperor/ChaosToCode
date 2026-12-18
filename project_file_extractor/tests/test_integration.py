@@ -21,7 +21,9 @@ def temp_workspace():
 @pytest.fixture
 def sample_project_doc(temp_workspace):
     doc_path = temp_workspace / "project.txt"
-    content = """
+    # NOTE: outer quotes are triple-SINGLE so the sample document may
+    # contain triple-double-quoted docstrings inside fenced code blocks.
+    content = '''
 # My Python Project
 
 project/
@@ -73,7 +75,7 @@ def test_main():
 ```
 pytest>=7.0.0
 ```
-"""
+'''
     doc_path.write_text(content, encoding='utf-8')
     return doc_path
 
@@ -139,7 +141,7 @@ def test_integration_partial_failure_handling(mock_client_class, sample_project_
 @patch('main.OllamaClient')
 def test_integration_security_path_traversal_prevention(mock_client_class, temp_workspace):
     malicious_doc = temp_workspace / "malicious.txt"
-    content = """
+    content = '''
 ## ../../../etc/passwd
 ```
 root:x:0:0:root:/root:/bin/bash
@@ -149,7 +151,7 @@ root:x:0:0:root:/root:/bin/bash
 ```
 malicious content
 ```
-"""
+'''
     malicious_doc.write_text(content)
     output_dir = temp_workspace / "output"
     mock_client = MagicMock()

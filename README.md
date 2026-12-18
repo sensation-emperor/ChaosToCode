@@ -1,149 +1,93 @@
 # ChaosToCode: Zero-Copy Slicer
 
-<<<<<<< HEAD
-ChaosToCode is a tool designed to extract code files from a raw text dump using an LLM to identify boundaries and a Python engine to slice the content efficiently.
+**A Python CLI tool that uses an LLM to detect file boundaries in raw text dumps and slices the original content into structured project files without regenerating code.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+---
+
+## Overview
+
+When working with large raw text dumps (such as concatenated source listings or transcripts), regenerating every file through an LLM is slow and error-prone. **ChaosToCode** uses an LLM only to identify boundary markers in the input text, then slices and writes the exact substrings directly in Python.
 
 ## Architecture
 
-The project follows a modular "Zero-Copy Slicer" architecture:
+```mermaid
+flowchart LR
+    Input["Raw Text Dump (input_data/dump.txt)"] --> Sec["Path & Input Validation (app/utils/security.py)"]
+    Sec --> IO["Async File Reader (app/utils/file_io.py)"]
+    IO --> Detector["BoundaryDetector (app/engine/boundary_detector.py)"]
+    Detector <--> LLM["LLMGateway (app/core/llm_gateway.py)"]
+    Detector --> Manifest["JSON Boundary Manifest"]
+    Manifest --> Slicer["ContentSlicer (app/engine/content_slicer.py)"]
+    IO --> Slicer
+    Slicer --> Out["Extracted Project Files"]
+```
 
-- **`app/core`**: Handles LLM communication and prompts.
-- **`app/engine`**: Contains the logic for boundary detection and content slicing.
-- **`app/utils`**: Utilities for logging, security, and file I/O.
-- **`app/main.py`**: The entry point of the application.
+## Key Capabilities
 
-## Installation
+- **Zero-Copy Boundary Slicing** (`app/engine/boundary_detector.py`, `app/engine/content_slicer.py`): Uses LLM-generated JSON boundary manifests to slice files directly from the source text.
+- **LLM Gateway & Prompts** (`app/core/llm_gateway.py`, `app/core/prompts.py`): Configurable LLM client with retry/timeout handling (`tenacity`, `httpx`, `ollama`).
+- **Path & Input Safety** (`app/utils/security.py`, `app/utils/file_io.py`): Path traversal protection and validated async file I/O.
+- **Test Suite** (`project_file_extractor/tests/`): Pytest unit and integration tests for extraction, LLM client, and CLI entrypoints.
 
-1. Clone the repository.
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Configure environment variables:
-   - Copy `.env.example` to `.env`.
-   - Set your `LLM_API_KEY` and `LLM_ENDPOINT`.
+## Quickstart
 
-## Usage
+### Prerequisites
+- Python 3.8+
+- Local [Ollama](https://ollama.com/) instance or compatible LLM endpoint
 
-To run the slicer:
+### Installation
+
+```bash
+git clone https://github.com/sensation-emperor/ChaosToCode.git
+cd ChaosToCode
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Configure `.env` with your LLM settings, then run:
 
 ```bash
 python -m app.main --input input_data/dump.txt --output output_sliced_files/
 ```
 
-- `--input`: Path to the raw text file containing code.
-- `--output`: Directory where extracted files will be saved.
+### CLI Options
 
-## Security
+| Flag | Default | Description |
+|---|---|---|
+| `--input` | `input_data/dump.txt` | Path to the raw input text file |
+| `--output` | `output_sliced_files/` | Directory where sliced files are written |
 
-- Path traversal protection is enabled for input and output paths.
-- Input text is sanitized before being sent to the LLM.
-- Secrets are managed via environment variables.
-=======
-Production-ready tool to extract and create project files from text documents using local LLMs with 128k context chat models.
+### Running Tests
 
-## Features
-
-- Extract file structure from text documents
-- Generate code for each file using LLM (Ollama chat models, 128k context)
-- Create directory structure for a full project
-- Secure file operations (path traversal protection)
-- Detailed logging and error handling
-- Modern dependency management
-- Ready for Pytest-based testing
-
-## Requirements
-
-- Python 3.8+
-- Ollama running locally and a chat model (128k context recommended: `qwen2.5:32b`)
-- See requirements.txt for all Python dependencies
-
-## Installation
-
-1. **Install Ollama:**
-   - Linux/Mac:
-    ```bash
-    curl https://ollama.ai/install.sh | sh
-    ```
-   - Windows: Download from https://ollama.ai/download
-
-2. **Pull recommended model:**
-   ```bash
-   ollama pull qwen2.5:32b
-   ```
-   *For 8GB VRAM, try also `qwen2.5:14b` or `gemma2:9b` as fallback.*
-
-3. **Install Python dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configure environment:**
-   ```bash
-   cp .env.example .env
-   # Edit .env for path, model, and settings
-   ```
-
-## Usage
-
-- **Basic usage:**
-   ```bash
-   python main.py projectTracker.txt
-   ```
-- **Set output dir:**
-   ```bash
-   python main.py projectTracker.txt -o ./my_output
-   ```
-- **Choose another model:**
-   ```bash
-   python main.py projectTracker.txt -m qwen2.5:14b
-   ```
-- **Verbose mode:**
-   ```bash
-   python main.py projectTracker.txt -v
-   ```
-
-## Pipeline
-
-- Uses only the following core modules:
-  - `main.py` (entry point)
-  - `config.py`, `logger_config.py`, `llm_client.py`, `file_extractor.py`, `file_creator.py`
-- All logic is unified in these files (NO usage of old ai.py, parser.py, etc.)
-- `ollama_manager.py` is a helper CLI to set up and fetch models, not used by extraction pipeline.
-
-## Configuration
-
-- `.env` and `.env.example` contain all variables used in pipeline. 
-- Only relevant variables will be read (ignore any others).
-
-## Testing
-
-Run the main test suite with:
 ```bash
-pytest project_file_extractor/tests/ -v --cov=.
+pytest project_file_extractor/tests/ -v
 ```
 
-## Security
+## Project Structure
 
-- Path traversal protection
-- Input size and extension validation
-- Secure file permission (600)
-- Logging filters for sensitive info
-- LLM request timeout/retry safeguards
-
-## Troubleshooting
-
-- Use `ollama_manager.py` (CLI) to check/start Ollama service and download models before running extraction.
-- Increase timeout in .env for large projects.
-- If requirements missing, update with provided requirements.txt.
-
-## Changelog
-
-- Removed deprecated modules: ai.py, parser.py
-- Unified requirements in requirements.txt
-- Confirmed LLM and extraction logic only flows through main pipeline
-- Ensured consistent configuration, logging, and fallback handling
+```text
+├── app/
+│   ├── main.py                    # Async CLI entrypoint
+│   ├── config.py                  # Environment configuration
+│   ├── core/
+│   │   ├── llm_gateway.py         # LLM client integration
+│   │   └── prompts.py             # Boundary detection prompts
+│   ├── engine/
+│   │   ├── boundary_detector.py   # LLM boundary manifest generator
+│   │   └── content_slicer.py      # Deterministic content slicer
+│   └── utils/
+│       ├── file_io.py             # Async file read/write helpers
+│       ├── logger.py              # Logging configuration
+│       └── security.py            # Path traversal validation
+├── input_data/dump.txt            # Sample raw text dump
+├── project_file_extractor/tests/  # Pytest test suite
+├── .env.example                   # Environment variable template
+├── requirements.txt               # Python dependencies
+└── LICENSE                        # MIT License
+```
 
 ## License
-MIT License
->>>>>>> parent of a8e069b (1)
+
+MIT License — see [`LICENSE`](LICENSE) for details.

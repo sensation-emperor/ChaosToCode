@@ -2,6 +2,7 @@
 
 **A Python CLI tool that uses an LLM to detect file boundaries in raw text dumps and slices the original content into structured project files without regenerating code.**
 
+[![CI](https://github.com/sensation-emperor/ChaosToCode/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sensation-emperor/ChaosToCode/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
@@ -29,7 +30,7 @@ flowchart LR
 - **Zero-Copy Boundary Slicing** (`app/engine/boundary_detector.py`, `app/engine/content_slicer.py`): Uses LLM-generated JSON boundary manifests to slice files directly from the source text.
 - **LLM Gateway & Prompts** (`app/core/llm_gateway.py`, `app/core/prompts.py`): Configurable LLM client with retry/timeout handling (`tenacity`, `httpx`, `ollama`).
 - **Path & Input Safety** (`app/utils/security.py`, `app/utils/file_io.py`): Path traversal protection and validated async file I/O.
-- **Test Suite** (`project_file_extractor/tests/`): Pytest unit and integration tests for extraction, LLM client, and CLI entrypoints.
+- **Test Suite** (`tests/`, `project_file_extractor/tests/`): Pytest unit and integration tests covering the slicing engine, security helpers, LLM reply parsing, extraction, LLM client, and CLI entrypoints.
 
 ## Quickstart
 
@@ -62,7 +63,7 @@ python -m app.main --input input_data/dump.txt --output output_sliced_files/
 ### Running Tests
 
 ```bash
-pytest project_file_extractor/tests/ -v
+pytest tests/ project_file_extractor/tests/ -v
 ```
 
 ## Project Structure
@@ -81,8 +82,9 @@ pytest project_file_extractor/tests/ -v
 │       ├── file_io.py             # Async file read/write helpers
 │       ├── logger.py              # Logging configuration
 │       └── security.py            # Path traversal validation
+├── tests/                         # Pytest suite for the app package
 ├── input_data/dump.txt            # Sample raw text dump
-├── project_file_extractor/tests/  # Pytest test suite
+├── project_file_extractor/        # Ollama-based extractor (own CLI + tests)
 ├── .env.example                   # Environment variable template
 ├── requirements.txt               # Python dependencies
 └── LICENSE                        # MIT License

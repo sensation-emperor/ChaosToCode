@@ -54,7 +54,7 @@ structured project files **without regenerating code**.
 | FR-6 | Parse JSON manifest from fenced/prose-wrapped replies | Implemented | `parse_manifest` cases |
 | FR-7 | Validate manifest schema (list of dicts, required keys, non-empty) | Implemented | `validate_json_manifest` cases |
 | FR-8 | Slice the repo's own sample dump end-to-end | Implemented | `test_sample_input_data_dump` |
-| FR-9 | Extractor: Ollama connection + model checks; CLI exit codes | Implemented | `project_file_extractor/tests/test_main.py` (10 cases) |
+| FR-9 | Extractor: Ollama connection + model checks; CLI exit codes | Implemented | `project_file_extractor/tests/test_main.py` (11 cases) |
 | FR-10 | Extractor: LLM-first extraction with regex/fenced-block fallbacks | Implemented | `tests/test_file_extractor.py` |
 | FR-11 | Extractor: refuse writes outside output root | Implemented | `test_integration_security_path_traversal_prevention` |
 | FR-12 | Async I/O (read/write via executor) | Implemented | `app/utils/file_io.py`; exercised by integration tests |

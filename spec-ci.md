@@ -49,11 +49,11 @@ Both fixes are now load-bearing: deleting either breaks CI. Documented in
 | Suite | Count | Coverage |
 |---|---|---|
 | `tests/test_slicer.py` | 6 | marker slicing, relative paths, skip semantics, first-occurrence |
-| `tests/test_security.py` | 11 | path validation, sanitization, manifest schema, reply extraction (4 shapes), manifest parsing (fences, prose, rejects) |
+| `tests/test_security.py` | 14 | path validation, sanitization, manifest schema, reply extraction (4 shapes), manifest parsing (fences, prose, rejects) |
 | `tests/test_integration.py` | 3 | manifest→files e2e, traversal rejection, sample-dump round-trip |
 | `project_file_extractor/tests/test_file_extractor.py` | 3 | structure+code extraction LLM/fallback, fence cleaning |
 | `project_file_extractor/tests/test_llm_client.py` | 3 | init/connection, model listing, generate + validation errors |
-| `project_file_extractor/tests/test_main.py` | 10 | input validation matrix, read, Ollama-absent/model-missing/success/invalid CLI paths |
+| `project_file_extractor/tests/test_main.py` | 11 | input validation matrix, read, Ollama-absent/model-missing/success/invalid CLI paths |
 | `project_file_extractor/tests/test_integration.py` | 3 | full workflow, partial failure, path-traversal prevention |
 
 Every LLM interaction is mocked — CI never needs an endpoint
